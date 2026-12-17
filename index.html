@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DaVita x Cabin Village</title>
+<meta name="claude:search" content="A hand-painted, storybook-style winter village holiday card for a client team and its agency partner. Visitors tap painted villagers to read a fun note about each person and tap glowing buildings to relive the year's milestones. Falling snow, a party bus driving through town, floating video-call heads, a gold mine, a gondola and a lit tree give it the feel of an interactive holiday e-card or picture-book map. A sticker shop at the end lets visitors pick a villager and save die-cut stickers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&family=Fira+Code:wght@500;600&family=Chewy&family=Gluten:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#073a63;--ink:#fff8e8;--mut:#d6e3ef;--cran:#c8323f;--blue:#3a7fd6;--gold:#ffd36b;--navy:#14305a;--paper:#fffaf0;--wood:#6b4428}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+.skyband{background:linear-gradient(rgba(4,28,52,.45),rgba(4,40,72,.1)),url(img/sky.webp) center top/1100px auto repeat}
+.snowy{background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.28)),url(img/snow.webp) center top/1200px auto repeat;color:var(--navy)}
+body{margin:0;color:var(--ink);font:16px/1.55 'Instrument Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;letter-spacing:-.005em;line-height:1.05;margin:0;font-weight:600}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{padding-bottom:18px;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;max-width:1680px;margin-inline:auto}
+.hero p.k{margin:0 0 6px;color:var(--gold);font-weight:800;text-shadow:0 0 14px rgba(255,200,90,.5)}
+.hero h1{font-size:clamp(36px,5.4vw,58px);color:var(--ink);text-shadow:0 3px 0 rgba(0,0,0,.25),0 0 30px rgba(255,220,150,.25)}
+.hero p.i{margin:10px 0 0;color:var(--mut);max-width:62ch}
+.chips{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+.chips button{min-height:32px;padding:4px 14px;border-radius:999px;border:2px solid #d9c3a0;background:var(--paper);color:var(--navy);font-weight:800;font-size:14px;cursor:pointer;transition:background .2s,box-shadow .2s}
+.chips button[aria-pressed=true]{background:var(--cran);color:#fff;border-color:var(--cran);box-shadow:0 4px 12px rgba(143,31,43,.3)}
+</style>
+<div class="skyband"><header class="band hero">
+  <div>
+    <p class="k">DaVita x Cabin, holidays 2026</p>
+    <h1>Welcome to the Village</h1>
+    <p class="i">Two teams, one village, one very big year. Tap a villager to meet them, or tap anything that sparkles to relive 2026.</p>
+  </div>
+</header></div>
+
+<style>
+.stage{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+.inner{position:relative;min-width:1000px;max-width:1680px;margin-inline:auto}
+.inner>svg{display:block;width:100%;height:auto}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.v,.lm{cursor:pointer;outline:none}
+.v .b{transition:transform .2s ease}
+.v:hover .b,.v:focus-visible .b,.v.on .b{transform:translateY(-14px)}
+.v{transition:opacity .25s}
+.tag{cursor:pointer;transition:opacity .25s}
+.tag rect{fill:#fffdf8;opacity:.92}
+.tag text{fill:#17303b}
+.tag.on rect{fill:var(--cran);opacity:1}
+.tag.on text{fill:#fff}
+.inner[data-f=d] [data-t=c],.inner[data-f=c] [data-t=d]{opacity:.22}
+.hs{fill:#fff;fill-opacity:0;transition:fill-opacity .2s}
+.lm:hover .hs,.lm:focus-visible .hs,.lm.on .hs{fill-opacity:.1}
+.sp{fill:#fff3c4;transform-box:fill-box;transform-origin:center;animation:sp 2.4s ease-in-out infinite}
+@keyframes sp{0%,100%{transform:scale(.55);opacity:.5}50%{transform:scale(1.2);opacity:1}}
+.bob{animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.busmove{animation:bus 28s linear infinite}
+@keyframes bus{from{transform:translateX(-300px)}to{transform:translateX(2880px)}}
+.note{animation:nt 3s ease-out infinite}
+@keyframes nt{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-50px);opacity:0}}
+.plq{font-family:Fraunces,Georgia,serif;font-weight:600}
+#card{position:absolute;z-index:3;width:min(320px,84vw);background:var(--paper);color:var(--navy);border-radius:18px;border:3px solid #e8b45a;padding:16px 18px;box-shadow:0 14px 40px #0009}
+#card .top{display:flex;gap:12px;align-items:center;padding-right:36px}
+#card .av{flex:none;width:56px;height:56px;border-radius:50%;background:#dfe9f0 no-repeat;background-size:190% auto;display:none}
+#card h3{font-size:24px}
+#card .when{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;font-weight:800;font-size:14px;color:#fff}
+#card.person .when{margin-top:4px;padding:1px 8px;font-size:11px;letter-spacing:.02em}
+#card p{margin:10px 0 0;font-size:16px}
+#card .x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#16303a;font-size:26px;line-height:1;cursor:pointer}
+.hint{display:none;margin:0;padding:10px 16px 0;color:var(--navy);font-weight:800;text-align:center}
+@media (max-width:1000px){.hint{display:block}}
+</style>
+<section class="stage" aria-label="Illustrated village">
+<div class="inner" id="inner" data-f="all">
+<svg viewBox="0 0 2576 1449" id="scene" role="img" aria-labelledby="scene-t">
+<title id="scene-t">A painted snowy village at night with 23 villagers, a Christmas tree, a gold mine, a gondola, a cinema and a party bus</title>
+<defs>
+  <clipPath id="tile1"><rect x="0" y="0" width="100" height="100" rx="18"/></clipPath>
+</defs>
+<image href="img/backdrop.webp" x="0" y="0" width="2576" height="1449"/>
+
+<!-- December Journeys lanterns -->
+<g class="lm" id="journeys" tabindex="0" role="button" aria-label="December Journeys lanterns">
+  <polygon class="hs" points="0,190 1000,290 2260,10 2260,210 1000,400 0,330"/>
+  <text x="1120" y="262" text-anchor="middle" class="plq" font-size="40" fill="#ffe7a6" stroke="#0c2438" stroke-width="7" paint-order="stroke">December Journeys, live Fri Dec 18</text>
+  <path class="sp" d="M1470 214 l4 -14 l4 14 l14 4 l-14 4 l-4 14 l-4 -14 l-14 -4z"/>
+</g>
+
+<!-- Village radio -->
+<g class="lm" id="radio" tabindex="0" role="button" aria-label="Village Radio">
+  <rect class="hs" x="2075" y="230" width="115" height="375" rx="12"/>
+  <text x="2060" y="330" text-anchor="end" class="plq" font-size="30" fill="#fff4dc" stroke="#0c2438" stroke-width="6" paint-order="stroke">Village Radio</text>
+  <text x="2150" y="230" font-size="40" fill="#ffd36b" class="note">&#9834;</text>
+  <text x="2100" y="215" font-size="32" fill="#ffd36b" class="note" style="animation-delay:1.5s">&#9835;</text>
+  <path class="sp" d="M2196 250 l4 -14 l4 14 l14 4 l-14 4 l-4 14 l-4 -14 l-14 -4z"/>
+</g>
+
+<!-- gondola -->
+<g class="lm" id="gondola" tabindex="0" role="button" aria-label="The gondola">
+  <rect class="hs" x="2245" y="285" width="110" height="120" rx="14"/>
+  <rect class="hs" x="2410" y="60" width="160" height="110" rx="14"/>
+  <path class="sp" d="M2372 296 l4 -14 l4 14 l14 4 l-14 4 l-4 14 l-4 -14 l-14 -4z"/>
+</g>
+
+<!-- welcome gate -->
+<g class="lm" id="gate" tabindex="0" role="button" aria-label="Welcome to the Village gate">
+  <rect class="hs" x="8" y="575" width="365" height="375" rx="16"/>
+  <rect x="18" y="548" width="340" height="54" rx="12" fill="#f4ead8" stroke="#6b4428" stroke-width="5"/>
+  <text x="188" y="585" text-anchor="middle" class="plq" font-size="26" fill="#a53a33">Welcome to the Village</text>
+  <path class="sp" d="M355 580 l4 -14 l4 14 l14 4 l-14 4 l-4 14 l-4 -14 l-14 -4z"/>
+</g>
+<g class="lm" id="signC" tabindex="0" role="button" aria-label="Cabin sign">
+  <rect class="hs" x="120" y="650" width="150" height="57" rx="10"/>
+  <text x="193" y="687" text-anchor="middle" class="plq" font-size="21" fill="#fff4dc">Cabin</text>
+  <path class="sp" d="M282 670 l4 -14 l4 14 l14 4 l-14 4 l-4 14 l-4 -14 l-14 -4z"/>
+</g>
+<g class="lm" id="signD" tabindex="0" role="button" aria-label="DaVita sign">
+  <rect class="hs" x="120" y="708" width="150" height="57" rx="10"/>
+  <text x="193" y="745" text-anchor="middle" class="plq" font-size="21" fill="#fff4dc">DaVita</text>
+  <path class="sp" d="M282 730 l4 -14 l4 14 l14 4 l-14 4 l-4 14 l-4 -14 l-14 -4z"/>
+</g>
+
+<!-- DaVita HQ -->
+<g class="lm" id="hq" tabindex="0" role="button" aria-label="DaVita HQ">
+  <rect class="hs" x="370" y="490" width="385" height="460" rx="16"/>
+  <rect x="487" y="697" width="156" height="36" rx="8" fill="#f4ead8" stroke="#6b4428" stroke-width="3"/>
+  <text x="565" y="724" text-anchor="middle" class="plq" font-size="26" fill="#3c4f5e">DaVita</text>
+  <path class="sp" d="M740 585 l4 -14 l4 14 l14 4 l-14 4 l-4 14 l-4 -14 l-14 -4z"/>
+</g>
+
+<!-- floating heads -->
+<g class="lm" id="heads" tabindex="0" role="button" aria-label="Talking floating heads">
+  <g id="tiles"></g>
+  <rect x="790" y="395" width="260" height="56" rx="28" fill="#fffdf8"/>
+  <path d="M806 446 L784 476 L834 448Z" fill="#fffdf8"/>
+  <text x="920" y="432" text-anchor="middle" font-family="Instrument Sans, sans-serif" font-weight="800" font-size="26" fill="#16303a">Can you hear us?</text>
+  <path class="sp" d="M395 405 l4 -14 l4 14 l14 4 l-14 4 l-4 14 l-4 -14 l-14 -4z"/>
+</g>
+
+<!-- design system workshop -->
+<g class="lm" id="workshop" tabindex="0" role="button" aria-label="Design System Workshop">
+  <rect class="hs" x="790" y="580" width="360" height="360" rx="16"/>
+  <rect x="890" y="728" width="170" height="36" rx="8" fill="#f4ead8" stroke="#6b4428" stroke-width="3"/>
+  <text x="975" y="754" text-anchor="middle" class="plq" font-size="23" fill="#4a2c1c">Design System</text>
+  <path class="sp" d="M1140 640 l4 -14 l4 14 l14 4 l-14 4 l-4 14 l-4 -14 l-14 -4z"/>
+</g>
+
+<!-- tree -->
+<g class="lm" id="tree" tabindex="0" role="button" aria-label="The village tree">
+  <rect class="hs" x="1140" y="445" width="285" height="515" rx="16"/>
+  <path class="sp" d="M1336 470 l4 -14 l4 14 l14 4 l-14 4 l-4 14 l-4 -14 l-14 -4z"/>
+</g>
+
+<!-- homepage + nav lodge -->
+<g class="lm" id="lodge" tabindex="0" role="button" aria-label="Homepage and Nav launch">
+  <rect class="hs" x="1400" y="420" width="350" height="525" rx="16"/>
+  <rect x="1480" y="796" width="196" height="38" rx="8" fill="#f4ead8" stroke="#6b4428" stroke-width="3"/>
+  <text x="1578" y="823" text-anchor="middle" class="plq" font-size="24" fill="#4a2c1c">Homepage + Nav</text>
+  <text x="1626" y="470" class="plq" font-size="24" fill="#fff4dc" stroke="#0c2438" stroke-width="5" paint-order="stroke">Live 9.30!</text>
+  <path class="sp" d="M1735 600 l4 -14 l4 14 l14 4 l-14 4 l-4 14 l-4 -14 l-14 -4z"/>
+</g>
+
+<!-- cinema -->
+<g class="lm" id="cinema" tabindex="0" role="button" aria-label="Sizzle Reel Cinema">
+  <rect class="hs" x="1750" y="595" width="320" height="350" rx="16"/>
+  <text x="1914" y="745" text-anchor="middle" font-family="Instrument Sans, sans-serif" font-weight="800" font-size="22" fill="#7a2a2a">Now showing</text>
+  <text x="1914" y="781" text-anchor="middle" class="plq" font-size="36" fill="#b2232f">Sizzle Reel</text>
+  <path class="sp" d="M2078 662 l4 -14 l4 14 l14 4 l-14 4 l-4 14 l-4 -14 l-14 -4z"/>
+</g>
+
+<!-- gold mine -->
+<g class="lm" id="mine" tabindex="0" role="button" aria-label="Argo Gold Mine">
+  <rect class="hs" x="2250" y="625" width="265" height="335" rx="16"/>
+  <text x="2378" y="684" text-anchor="middle" class="plq" font-size="32" fill="#fff4dc" stroke="#3b2412" stroke-width="5" paint-order="stroke">Argo Mine</text>
+  <path class="sp" d="M2520 640 l4 -14 l4 14 l14 4 l-14 4 l-4 14 l-4 -14 l-14 -4z"/>
+</g>
+
+<!-- party bus -->
+<g transform="translate(0 925)">
+  <g class="lm busmove" id="bus" tabindex="0" role="button" aria-label="The Party Bus">
+    <image href="img/bus.webp" x="0" y="0" width="232" height="120"/>
+  </g>
+</g>
+
+<g id="folk"></g>
+<g id="tags"></g>
+</svg>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div id="card" hidden role="dialog" aria-live="polite"></div>
+</div>
+</section>
+<div class="snowy">
+<div class="chips" role="group" aria-label="Show villagers">
+  <button id="f-all" data-f="all" aria-pressed="true">Everyone</button>
+  <button id="f-d" data-f="d" aria-pressed="false">DaVita</button>
+  <button id="f-c" data-f="c" aria-pressed="false">Cabin</button>
+</div>
+<p class="hint">Swipe sideways to explore the whole village</p>
+
+<style>
+.year{max-width:1680px;margin-inline:auto}
+.year h2{font-size:clamp(32px,4.2vw,48px);color:var(--navy)}
+.year .sub{color:#34476a;margin:8px 0 0;max-width:62ch;font-weight:600}
+.lights{height:26px;margin-top:18px;background:radial-gradient(circle at 12px 15px,#ffd36b 6px,transparent 7px) 0 0/72px 26px repeat-x,radial-gradient(circle at 36px 17px,#e8505b 6px,transparent 7px) 0 0/72px 26px repeat-x,radial-gradient(circle at 60px 15px,#5fa8e8 6px,transparent 7px) 0 0/72px 26px repeat-x,linear-gradient(#5a4636,#5a4636) 0 7px/100% 2px no-repeat}
+.steps{list-style:none;padding:0;margin:22px 0 0;display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px}
+.steps li{position:relative;background:var(--paper);border:3px solid #d9c3a0;border-radius:16px;padding:22px 18px 16px;box-shadow:0 6px 0 rgba(107,68,40,.18),0 12px 26px rgba(20,48,90,.16)}
+.steps li::before{content:"";position:absolute;top:-9px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#c8323f;box-shadow:inset -3px -3px 0 rgba(0,0,0,.18)}
+.steps b{display:block;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:21px;color:var(--cran)}
+.steps h3{font-size:21px;margin-top:4px;color:var(--navy)}
+.steps p{margin:6px 0 0;color:#3f4d66}
+.steps q{display:block;margin:10px 0 0;padding-left:10px;border-left:3px solid currentColor;font-style:italic;font-weight:600;color:#2a3b5a;quotes:"\201C" "\201D"}
+.steps cite{display:block;margin-top:4px;font-style:normal;font-size:13px;font-weight:700;color:#5a6680}
+.steps li.big q{color:#fff}.steps li.big cite{color:#ffd9de}
+.steps li.life q{color:#22603f}
+.garland{display:flex;margin:16px 0 -22px;position:relative;z-index:2;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(20,48,90,.16))}
+.garland img{flex:1 1 0;min-width:0;width:33.34%;height:auto;display:block}
+.garland img:nth-child(2){transform:scaleX(-1)}
+.steps{position:relative;z-index:1;padding-top:14px !important}
+.steps li{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .32  0 0 0 0 .2  0 0 0 .09 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");border-radius:14px 18px 12px 20px / 18px 12px 20px 14px}
+.steps li:nth-child(3n+1){transform:rotate(-.7deg)}.steps li:nth-child(3n+2){transform:rotate(.5deg)}.steps li:nth-child(3n){transform:rotate(-.3deg)}
+.steps li[data-st] b,.steps li[data-st] h3{padding-right:34px}
+.steps .st{position:absolute;top:-12px;right:-6px;width:48px;height:48px;object-fit:contain;transform:rotate(8deg);filter:drop-shadow(0 4px 4px rgba(60,40,20,.28));pointer-events:none}
+.steps li:nth-child(even) .st{transform:rotate(-7deg)}
+.steps li.end{grid-column:1/-1;text-align:center;transform:none !important;padding:22px 24px 20px}
+.steps li.end h3{font-size:26px}
+.steps li.big{background:var(--cran);border-color:#8f1f2b}
+.steps li.big::before{background:#ffd36b}
+.steps li.big b{color:#ffe08a}
+.steps li.big h3{color:#fff}
+.steps li.big p{color:#ffe6ea}
+</style>
+<section class="band year">
+  <h2>Our year in the Village</h2>
+  <p class="sub">From a stack of research to a soup flight, with a launch every few weeks in between.</p>
+  <p class="legend"><span class="k work">Milestone</span><span class="k life">Village life</span></p>
+  <div class="garland" aria-hidden="true"><img src="img/garland.webp" alt=""><img src="img/garland.webp" alt=""><img src="img/garland.webp" alt=""></div>
+  <ol class="steps">
+    <li data-st="research"><img class="st" src="img/st-research.webp" alt="" loading="lazy"><b>Apr 27</b><h3>Week one</h3><p>The Cabin team starts sifting through hundreds of research documents to get to know DaVita and its patients.</p></li>
+    <li><b>May 4</b><h3>Kickoff</h3><p>The DaVita.com 2030 Vision kicks off. Cabin hangs 10+ workshop posters around the room, and everyone gets hands-on shaping how the new site should look and feel.</p></li>
+    <li data-st="palette"><img class="st" src="img/st-palette.webp" alt="" loading="lazy"><b>May 11</b><h3>Visual design workshop</h3><p>Jake brought the workshop to Denver and the team finally got in one room together.</p></li>
+    <li><b>July</b><h3>The 2030 vision</h3><p>The narrative vision and roadmap: DaVita.com goes from encyclopedia to guided journey.</p></li>
+    <li><b>Jul 21</b><h3>Phase 2 kickoff</h3><p>From vision to building it.</p></li>
+    <li data-st="wagon"><img class="st" src="img/st-wagon.webp" alt="" loading="lazy"><b>Aug 14</b><h3>Welcome Wagon</h3><p>Cabin officially joins the Village after months of IT calls.</p></li>
+    <li class="big" data-st="hardhat"><img class="st" src="img/st-hardhat.webp" alt="" loading="lazy"><b>Sept 30</b><h3>Launch day, mine day</h3><p>Homepage and navigation go live, then the myDaVita Art of the Possible workshop. By afternoon: a gold mine (Sarah in heeled boots and a hard hat), the gondola, and a party bus setlist from Fleetwood Mac to Lil Wayne.</p></li>
+    <li class="life"><b>Oct 19</b><h3>Zombie preparedness drill</h3><p>Question of the Day: your weapon of choice? The Village is ready with a nuke (hard to beat), a sword (Kyle), bear spray (Katie), a flamethrower, maybe one in each hand, and an electric fence that never, ever turns off (Kim).</p></li>
+    <li class="life" data-st="gift"><img class="st" src="img/st-gift.webp" alt="" loading="lazy"><b>Oct 21</b><h3>Best birthday gift ever?</h3><p>Answers ranged from tickets to the Olympic gymnastics trials to a whole bag of McDonald&rsquo;s Cinnamelts. Worst gift on record: an already half-eaten box of orange slice candy.</p></li>
+    <li><b>Oct 26</b><h3>Q4 workstreams kick off</h3><p>Find a Center, the GFR Calculator, new article pages and the patient experience vision.</p></li>
+    <li><b>Fall</b><h3>Journeys take shape</h3><p>CKD, ESKD, care partner and Kidney Smart designs, plus sizzle reels made in a day.</p></li>
+    <li class="life" data-st="pumpkin"><img class="st" src="img/st-pumpkin.webp" alt="" loading="lazy"><b>Halloween</b><h3>Costume report</h3><p>Lindsay hand-made a robot costume, Katie handed out stickers instead of candy, and Nikki hit a chili cook-off as Wayne&rsquo;s World.</p></li>
+    <li class="life"><b>Fall</b><h3>New villagers</h3><p>Two new neighbors move in! Nikki joins to lead DaVita’s design crew, and Matt joins Katie’s team as the Village’s SEO and content whiz. Both hit the ground running, and the Village is better for it. Welcome home!</p></li>
+    <li><b>November</b><h3>Post-launch readout</h3><p>Homepage traffic up 18%, and DaVita&rsquo;s AI share of voice up from 33% to 39% since launch.</p></li>
+    <li class="life" data-st="soup"><img class="st" src="img/st-soup.webp" alt="" loading="lazy"><b>Nov 16</b><h3>Soup season declared</h3><p>Playlist theme: Soup for the Soul. The roll call: French onion with homemade croutons (Alyssa), chili verde (Katie), chili in football season (Kyle), tomato basil and grilled cheese (Nikki), clam chowder (Olivia).</p></li>
+    <li class="life" data-st="soupflight"><img class="st" src="img/st-soupflight.webp" alt="" loading="lazy"><b>Early Dec</b><h3>The soup flight</h3><p>Matt&rsquo;s daughter asked for a soup flight for her 7th birthday. Three soups, 40 mini soup cups. Soup season has peaked.</p></li>
+    <li data-st="siren"><img class="st" src="img/st-siren.webp" alt="" loading="lazy"><b>Dec 10</b><h3>&#x1F6A8; Lock in &#x1F6A8;</h3><p>The daily Journeys alignment calls begin. Launch countdown officially on.</p></li>
+    <li class="life" data-st="fountain"><img class="st" src="img/st-fountain.webp" alt="" loading="lazy"><b>Dec 11</b><h3>DaVita holiday party</h3><p>A whole museum rented out, four floors, and a reason to dress up. Pork belly on the buffet. Alyssa Carroll&rsquo;s big question: was there a chocolate fountain this year?</p></li>
+    <li class="big" data-st="lantern"><img class="st" src="img/st-lantern.webp" alt="" loading="lazy"><b>Dec 18</b><h3>December Journeys</h3><p>The guided journeys launch at 10 AM Mountain. Lanterns lit.</p></li>
+    <li class="end"><b>2027</b><h3>Next chapter</h3><p>Already being written, together. Chase and Angie have formally requested another mine trip.</p></li>
+  </ol>
+</section>
+
+<style>
+.legend{display:flex;gap:10px;margin:14px 0 0;flex-wrap:wrap}
+.legend .k{font-family:'Instrument Sans',system-ui,sans-serif;font-weight:800;font-size:14px;padding:3px 12px;border-radius:999px;border:2px solid}
+.legend .work{background:var(--paper);border-color:#d9c3a0;color:var(--cran)}
+.legend .life{background:#eaf3e3;border-color:#9cc09a;color:#22603f}
+.steps li.life{background:#eef5e6;border:3px dashed #9cc09a;transform:rotate(-.8deg)}
+.steps li.life:nth-child(even){transform:rotate(.8deg)}
+.steps li.life::before{width:58px;height:18px;margin-left:-29px;top:-11px;border-radius:3px;background:repeating-linear-gradient(45deg,#e8505b 0 8px,#fff2d6 8px 16px);opacity:.85;box-shadow:none}
+.steps li.life b{color:#22603f}
+.alm{max-width:1680px;margin-inline:auto;padding-top:0}
+.alm h2{font-size:clamp(32px,4.2vw,48px);color:var(--navy)}
+.alm .sub{color:#34476a;margin:8px 0 0;max-width:62ch;font-weight:600}
+.alm h3.sh{font-size:26px;color:var(--cran);margin-top:34px}
+.nums{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:16px}
+.nums li{position:relative;background:var(--paper);border:3px solid #d9c3a0;border-radius:14px 14px 14px 14px;padding:20px 16px 14px;text-align:center;box-shadow:0 5px 0 rgba(107,68,40,.16),0 10px 22px rgba(20,48,90,.14)}
+.nums li::before{content:"";position:absolute;top:8px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#fff;border:2px solid #c9b48f}
+.nums strong{display:block;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:40px;line-height:1.1;color:var(--cran);margin-top:6px}
+.nums strong.w{font-size:32px;padding:4px 0 2px;white-space:nowrap}
+.nums span{display:block;color:#3f4d66;font-size:15px;margin-top:4px}
+.wrap{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
+.wrap li{position:relative;overflow:hidden;border-radius:22px;padding:22px 22px 20px;min-height:190px;color:#fff;background:linear-gradient(150deg,var(--a),var(--b));box-shadow:0 10px 24px rgba(20,48,90,.22)}
+.wrap li::after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.12)}
+.wrap small{display:block;font-family:'Instrument Sans',system-ui,sans-serif;font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.82)}
+.wrap strong{display:block;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(28px,2.6vw,36px);line-height:1.1;margin-top:10px}
+.wrap span{display:block;margin-top:10px;font-size:16px;color:rgba(255,255,255,.92);max-width:34ch}
+@media(min-width:1000px){.wrap{grid-template-columns:repeat(3,1fr)}}
+.heard{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px 18px}
+.heard li{position:relative;background:#16303a;color:#fff;border-radius:22px;padding:18px 20px 16px;box-shadow:0 10px 24px rgba(20,48,90,.22)}
+.heard li::after{content:"";position:absolute;left:34px;bottom:-14px;border:14px solid transparent;border-top-color:#16303a;border-bottom:0}
+.heard q{display:block;font-family:Fraunces,Georgia,serif;font-size:22px;line-height:1.25;quotes:"\201C" "\201D"}
+.heard span{display:block;margin-top:8px;color:#bcd0e6;font-size:14px;font-weight:700}
+@media(min-width:1000px){.nums{grid-template-columns:repeat(5,1fr)}.heard{grid-template-columns:repeat(3,1fr)}}
+</style>
+
+
+<style>
+.stk{max-width:1680px;margin-inline:auto;padding-top:8px}
+.stk h2{font-size:clamp(32px,4.2vw,48px);color:var(--navy)}
+.stk .sub{color:#34476a;margin:8px 0 0;max-width:62ch;font-weight:600}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:18px 0 0}
+.pick label{font-weight:800;font-size:14px;color:var(--navy)}
+.pick select{min-height:34px;font:800 14px 'Instrument Sans',system-ui,sans-serif;color:var(--navy);background:var(--paper) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23c8323f' stroke-width='2.2' stroke-linecap='round'/></svg>") right 12px center no-repeat;border:2px solid #d9c3a0;border-radius:999px;padding:4px 32px 4px 14px;appearance:none;cursor:pointer}
+.pick button{min-height:32px;padding:4px 14px;border-radius:999px;border:2px solid var(--cran);background:var(--cran);color:#fff;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 4px 12px rgba(143,31,43,.3)}
+.pick button:hover{background:#b02a37}
+.sheet{position:relative;margin-top:20px;border-radius:26px;padding:clamp(18px,3vw,36px);background:#f3ead8 radial-gradient(circle,#e2d4b8 1.4px,transparent 1.6px) 0 0/22px 22px;border:3px solid #d9c3a0;box-shadow:0 6px 0 rgba(107,68,40,.18),0 14px 30px rgba(20,48,90,.18);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px 28px;align-items:center}
+.sheet::before{content:"";position:absolute;top:-12px;left:50%;width:96px;height:24px;margin-left:-48px;border-radius:3px;background:repeating-linear-gradient(45deg,#e8505b 0 8px,#fff2d6 8px 16px);opacity:.85;transform:rotate(-2deg)}
+.sheet .rest{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 22px}
+.sk{position:relative;margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;transform:rotate(var(--r,0deg));transition:transform .25s}
+.sk:hover{transform:rotate(0deg) translateY(-4px) scale(1.03)}
+.sk img{display:block;height:auto;max-width:100%;-webkit-user-drag:auto}
+.sk.v img{max-height:min(460px,70vw);width:auto}
+.sk.p img{width:auto;max-width:clamp(130px,16vw,210px);max-height:clamp(130px,16vw,210px)}
+.sk canvas.fb{display:block;height:auto;max-width:100%}
+.sk.t canvas.fb{width:clamp(220px,26vw,330px)}.sk.s canvas.fb{width:clamp(150px,16vw,210px)}.sk.c canvas.fb{width:clamp(230px,26vw,330px)}
+.sk.t img{width:clamp(220px,26vw,330px)}
+.sk.s img{width:clamp(150px,16vw,210px)}
+.sk.c img{width:clamp(230px,26vw,330px)}
+.sk.b img{width:auto;max-width:clamp(90px,9vw,120px);max-height:clamp(100px,10vw,130px)}
+.sk figcaption{font-size:13px;font-weight:800;color:#6b5a45}
+.sk .sv{position:absolute;top:2px;right:2px;width:40px;height:40px;border-radius:50%;border:0;background:var(--navy);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 10px rgba(20,48,90,.3);opacity:.92}
+.sk .sv:hover{background:var(--cran);opacity:1}
+.sk .sv[hidden]{display:none}
+.sk.gone{display:none}
+.stk .tip{margin:14px 0 0;color:#34476a;font-weight:600;font-size:15px}
+.stk .msg{min-height:1.4em;margin:6px 0 0;font-weight:800;color:var(--cran)}
+@media(max-width:760px){.sheet{grid-template-columns:minmax(0,1fr)}.sk.v img{max-height:380px}}
+</style>
+<section class="band stk" aria-labelledby="stk-h">
+  <h2 id="stk-h">Take a villager home</h2>
+  <p class="sub">Pick anyone in the Village to get their sticker pack, ready for Slack, Teams or the back of your laptop.</p>
+  <div class="pick">
+    <label for="sk-who">Choose a villager</label>
+    <select id="sk-who"></select>
+    <button type="button" id="sk-rand">Surprise me</button>
+  </div>
+  <div class="sheet" id="sk-sheet">
+    <figure class="sk v" style="--r:-2deg"><img id="sk-v" alt=""><figcaption>Villager</figcaption><button class="sv" data-k="v" hidden></button></figure>
+    <div class="rest">
+      <figure class="sk t" style="--r:2deg"><img id="sk-t" alt=""><figcaption>Unofficial title</figcaption><button class="sv" data-k="t" hidden></button></figure>
+      <figure class="sk p" style="--r:-4deg"><img id="sk-p" alt=""><figcaption>Signature prop</figcaption><button class="sv" data-k="p" hidden></button></figure>
+      <figure class="sk s" style="--r:5deg"><img id="sk-s" alt=""><figcaption>Team seal</figcaption><button class="sv" data-k="s" hidden></button></figure>
+      <figure class="sk c gone" style="--r:-3deg"><img id="sk-c" alt=""><figcaption>Code snippet</figcaption><button class="sv" data-k="c" hidden></button></figure>
+      <figure class="sk b" style="--r:-6deg"><img id="sk-b" alt="Gold star ornament sticker"><figcaption>Bonus star</figcaption><button class="sv" data-k="b" hidden></button></figure>
+    </div>
+  </div>
+  <p class="tip" id="sk-tip">Tip: right-click or long-press any sticker to save it.</p>
+  <p class="msg" id="sk-msg" aria-live="polite"></p>
+</section>
+
+
+<style>
+.fr{max-width:1680px;margin-inline:auto;text-align:center;padding-bottom:clamp(40px,5vw,72px)}
+.fr h2{font-size:clamp(32px,4.2vw,48px);color:var(--navy)}
+.fr .sub{color:#34476a;margin:8px auto 0;max-width:62ch;font-weight:600}
+.tags{list-style:none;margin:22px auto 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;max-width:1240px}
+.tg{position:relative;flex:0 1 222px;padding:44px 10px 18px}
+.tg::before{content:"";position:absolute;top:14px;left:0;right:0;height:3px;border-radius:2px;background:repeating-linear-gradient(90deg,#9b7a52 0 6px,#c4a578 6px 10px);box-shadow:0 1px 0 rgba(60,40,20,.25)}
+.tg:first-child::before{left:12px}.tg:last-child::before{right:12px}
+.tg .hang{display:block;position:relative;transform-origin:50% -24px;transform:rotate(var(--r,0deg));animation:sway 5s ease-in-out infinite;animation-delay:var(--d,0s)}
+.tg .hang::before{content:"";position:absolute;left:50%;top:-30px;width:2px;height:40px;margin-left:-1px;background:#9b7a52}
+@keyframes sway{0%,100%{transform:rotate(var(--r,0deg))}50%{transform:rotate(calc(var(--r,0deg) * -1))}}
+.tag{display:block;position:relative;filter:drop-shadow(0 6px 6px rgba(60,40,20,.22))}
+.tag>div{clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%,0 22px);background:#e8d2ac url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .18 0 0 0 .16 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");padding:34px 18px 18px;border-bottom:4px solid var(--tc)}
+.tag::before{content:"";position:absolute;z-index:1;left:50%;top:10px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#f3ead8;box-shadow:0 0 0 3px var(--tc),inset 0 1px 2px rgba(0,0,0,.25)}
+.tag h3{font-size:24px;color:var(--navy)}
+.tag small{display:block;margin-top:2px;font-weight:700;font-size:13px;color:var(--tc)}
+.tag p{margin:8px 0 0;color:#4a3a28;font-size:15px;line-height:1.45}
+@media(max-width:600px){.tg{flex:0 1 50%;padding:40px 6px 14px}.tag>div{padding:30px 10px 14px;clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%,0 16px)}.tag h3{font-size:20px}.tag p{font-size:14px}}
+.fr .bow{display:block;width:56px;height:auto;margin:16px auto 0;transform:rotate(-6deg);filter:drop-shadow(0 4px 4px rgba(60,40,20,.25))}
+</style>
+<section class="band fr" aria-labelledby="fr-h">
+  <h2 id="fr-h">Friends of the Village</h2>
+  <p class="sub">A few more neighbors who helped make 2026 merry and bright.</p>
+  <ul class="tags">
+    <li class="tg" style="--r:-3deg;--d:0s"><span class="hang"><span class="tag" style="--tc:#3a7fd6"><div><h3>Alyssa C.</h3><small>DaVita</small><p>Designer on the DaVita side and a friendly face in the Village.</p></div></span></span></li>
+    <li class="tg" style="--r:2.5deg;--d:-1.2s"><span class="hang"><span class="tag" style="--tc:#c8323f"><div><h3>Adrian</h3><small>Cabin</small><p>The quiet builder behind the homepage, navigation and CRM templates.</p></div></span></span></li>
+    <li class="tg" style="--r:-2deg;--d:-2.4s"><span class="hang"><span class="tag" style="--tc:#c8323f"><div><h3>Nathan</h3><small>Cabin</small><p>One of our newest neighbors, jumping in to help close out the year.</p></div></span></span></li>
+    <li class="tg" style="--r:3deg;--d:-3.1s"><span class="hang"><span class="tag" style="--tc:#c8323f"><div><h3>Dylan</h3><small>Cabin</small><p>Joined the crew for the final stretch and brought fresh energy.</p></div></span></span></li>
+    <li class="tg" style="--r:-2.5deg;--d:-4s"><span class="hang"><span class="tag" style="--tc:#c8323f"><div><h3>Katie K.</h3><small>Cabin</small><p>Rolled up her sleeves to help wrap the year with a bow.</p></div></span></span></li>
+  </ul>
+  <img class="bow" src="img/st-gift.webp" alt="" loading="lazy">
+</section>
+
+
+</div>
+
+<style>
+.foot{text-align:center;padding-bottom:72px}
+.foot img{width:150px;height:auto;display:block;margin:0 auto 6px}
+.foot h2{font-size:clamp(30px,4.4vw,48px);color:var(--gold);text-shadow:0 0 24px rgba(255,200,90,.45)}
+.foot p{color:var(--mut);margin:10px 0 0;font-weight:600}
+</style>
+<div class="skyband"><footer class="band foot">
+  <img src="img/moon.webp" alt="">
+  <h2>Happy holidays from the Village</h2>
+  <p>With love from your Cabin neighbors, December 2026</p>
+</footer></div>
+
+<script>
+{
+const TEAM={d:{n:'DaVita',c:'#3a7fd6'},c:{n:'Cabin',c:'#d8344a'}};
+const SZ={alyssa:220,angie:235,caroline:210,chase:351,corinne:203,dan:237,david:236,emmelyn:263,jake:219,jen:193,katie:232,kiana:258,kim:199,kobe:213,kyle:222,lindsay:305,matt:211,morgan:205,natalie:191,nikki:219,olivia:239,sarah:204,steph:209};
+const P=[
+ {id:'kyle',n:'Kyle',t:'d',fx:40,tag:'The hero who stayed on the phone with IT until Cabin was finally in Teams. Bleeds Avs burgundy, MacKinnon jersey and all.'},
+ {id:'angie',n:'Angie',t:'d',tag:'Fearless leader who jumped into DaVita in 2026 like she’d always been here, championing design and brand across the whole Village. Happiest on a trail or at the gym, and already dreaming up what’s next for 2027.'},
+ {id:'steph',n:'Steph',t:'c',fx:56,tag:'Commands a room like no one else (just ask anyone at the Art of the Possible workshop). Good vibes, big ideas, and the party bus playlist.'},
+ {id:'nikki',n:'Nikki',t:'d',fx:54,tag:'Went from “drinking from a fire hose” to building five new pages in under a day. New York born, Littleton based, and already leading the design crew.'},
+ {id:'natalie',n:'Natalie',t:'d',tag:'Commander of the 🚨 Lock in 🚨 call, host of the Question of the Day, and the reason the Jira board stays on the rails. Chief Vibes Officer.'},
+ {id:'jake',n:'Jake',t:'c',tag:'Master of the workshop who helped shape the digital vision and gets every room buzzing. Rarely seen without sticky notes or a workshop poster.'},
+ {id:'olivia',n:'Olivia',t:'d',tag:'The glue between DaVita and Cabin, with recap emails so good they deserve a fan club. Italy in September, Michigan in December, and honorary selector of sizzle reel tracks.'},
+ {id:'kobe',n:'Kobe',t:'c',tag:'Reskinned 10,000+ pages, no easy feat. Dividing and conquering, pushing and pulling code, and taking designs from pretty on paper to live on the site.'},
+ {id:'emmelyn',n:'Emmelyn',t:'d',fx:60,tag:'Back from Japan, and the team missed her so much! A designer with a developer’s eye (a double threat) and the keeper of the backstory behind it all.'},
+ {id:'dan',n:'Dan',t:'c',fx:56,tag:'Mastermind of the mine, the gondola and the party bus, and the one who showed up prepared for the cold so everyone else could borrow a coat.'},
+ {id:'sarah',n:'Sarah',t:'d',fx:55,tag:'Visionary who carries the big picture all the way to the CEO. Champion of the guided journey and the Village’s biggest cheerleader. Asked to see the “what if,” then made it happen.'},
+ {id:'lindsay',n:'Lindsay',t:'c',fx:30,tag:'Cabin’s design lead and a Denver native, with a passion for hands-on creativity and crafts. That little robot? Her son’s handmade Halloween costume, naturally.'},
+ {id:'kiana',n:'Kiana',t:'d',tag:'Dev whiz who keeps releases humming and spots bugs before anyone else. Also the Village DJ and playlist theme queen, who’s never met a theme week she couldn’t soundtrack.'},
+ {id:'morgan',n:'Morgan',t:'c',tag:'Led a lot of the design and has been here since day one, usually deep in Figma. Spent weeks desperate to message Kim and Em on Teams until Kyle saved the day.'},
+ {id:'alyssa',n:'Alyssa',t:'d',fx:45,tag:'Lead developer and certified code boss, tirelessly coding and pushing updates so the Village keeps shipping. Fueled by soup (French onion, homemade croutons only).'},
+ {id:'corinne',n:'Corinne',t:'c',fx:56,tag:'She might secretly be a robot: new tokens mapped, design system documented, a whole component library built, and now CRM email templates too. What will she do next?'},
+ {id:'kim',n:'Kim',t:'d',tag:'Roller coaster rider who loves collaborating with fellow designers. Always eager to help, and soaking up all things Figma and design system.'},
+ {id:'david',n:'David',t:'c',fx:62,tag:'King of research. Eager to learn every in and out of DaVita and its patients: what makes them tick and how we can help.'},
+ {id:'caroline',n:'Caroline',t:'c',fx:56,tag:'Not here for a long time, but here for a good time. Quietly working her wizardry behind the scenes on the GFR Calculator and Find a Center.'},
+ {id:'katie',n:'Katie',t:'d',fx:44,tag:'Always has the patient experience top of mind. Connects the dots between teams, tests everything rigorously, and has a sharp eye for content.'},
+ {id:'jen',n:'Jen',t:'d',tag:'Passionate about how everything connects, what it says and how it helps patients. From URL structures and links to comments and very thorough content briefs.'},
+ {id:'matt',n:'Matt',t:'d',tag:'Newest villager, SEO/GEO whiz and soup flight host: three soups, 40 mini cups and 15 pounds of roasted tomatoes for one 7th birthday.'},
+ {id:'chase',n:'Chase',t:'c',fx:27,tag:'Literally the glue that holds everything together. Olivia’s right-hand guy and Cabin’s steady hand. Keeping every milestone on track and every teammate unburied.'}
+];
+const BACK=P.slice(0,11),FRONT=P.slice(11);
+const L={
+ gate:['Welcome Wagon','Aug 14','#2f7d55','It took a village to get into the Village. Months of IT calls, one very late call the night before a vacation, and a few Village heroes knocking on sooo many doors, all so Cabin could finally say hi on Teams. Worth every ring.'],
+ signC:['Cabin','Honorary villagers','#c8323f','A cozy crew of strategists, designers and developers who help companies build digital experiences people actually enjoy using. Usually found with a Figma file open, a pile of sticky notes and a snack within reach. Joined the Village in 2026 and never looked back.'],
+ signD:['DaVita','The Village','#3a7fd6','A kidney care company caring for patients across thousands of dialysis centers, and a community before it is a company. They call themselves the Village and mean it: big-room energy, legendary offsites, and a soft spot for the floating heads on the screen.'],
+ hq:['DaVita HQ, Denver','Home base','#4a5a66','The heart of the Village. One big room, lots of good energy, and the place where Cabin was welcomed in like long-lost neighbors. Come for the workshops, stay for the hallway chats and the Question of the Day.'],
+ heads:['The talking floating heads','Every meeting','#16303a','Everyone at DaVita works together in one big, buzzy room. The rest of us? Proud talking floating heads, beaming in on the big screen from near and far. We can’t always hear the side chatter or grab a snack from the kitchen, but we wave, we laugh, and we’re always right there with you.'],
+ workshop:['Design System Workshop','All year','#a5392f','Where the Village’s builders tinker together. Cabin and DaVita designers gave the old blocks a fresh coat of paint, matched every old token to a shiny new one, and stocked the shelves with a growing library of components for DaVita’s design team to keep building with.'],
+ tree:['One village','December 2026','#1f6b4f','23 villagers, 2 teams, 1 very big year. Somewhere between the sticky notes, the stand-ups, the launch days and the soup debates, two teams turned into one village. Every ornament on this tree is a page shipped, a problem solved together or a laugh on a Teams call. Thank you for the hard work, the big hearts and for always making room for one more neighbor. Happy holidays from all of us!'],
+ journeys:['December Journeys','Fri Dec 18','#d8344a','CKD Stages 1-5, ESKD, Care Partner and Kidney Smart, all lit up and ready to guide. It took the whole Village: designers, writers, developers, testers and a daily 🚨 Lock in 🚨 call, everyone pitching in, cheering each other on and squashing bugs side by side. DaVita.com goes from encyclopedia to guided journey, one lantern at a time.'],
+ lodge:['Homepage + Nav launch','Sept 30','#7b4a30','The big one! The brand-new homepage and navigation flipped on that morning with the whole crew together in Denver, no floating heads required. A workshop to keep the momentum going, then off to the mountains to celebrate the only way the Village knows how: hard hats, a gold mine and a party bus.'],
+ cinema:['Sizzle Reel Cinema','Now showing','#7a2a4a','Grab the popcorn! The Village’s favorite feature: the journeys we built together, cut into a sizzle reel in a single day. Soundtrack hand-picked by Olivia, corporate friendly with just a little party bus energy. Two thumbs up from every row.'],
+ radio:['Village Radio','On air','#3a7fd6','Now broadcasting from the top of the tower: Kiana’s team playlist, with a brand-new theme every week and everyone in the Village adding a track or two. Recent chart-toppers: Soup for the Soul, and Songs to dance to while cooking. Requests always welcome, sing-alongs strongly encouraged.'],
+ mine:['Argo Gold Mine','Sept 30','#9a6644','Hard hats on, headlamps glowing, and down into the hills of historic Idaho Springs we went. Best look of the day, hands down: Sarah’s heeled boots paired with a hard hat. Dan led the way as tour guide and mastermind of the whole adventure. Gold or no gold, the Village struck it rich on memories.'],
+ gondola:['The gondola','Sept 30','#d8344a','Up, up and away! The gondola carried the Village to the top of the mountain, where everyone cuddled up by the heaters, soaked in the jaw-dropping views, and clinked cocktails to a very big launch day. Cozy, chilly and absolutely worth the ride.'],
+ bus:['The Party Bus','Sept 30','#d8344a','From the DaVita office to Idaho Springs and back. Setlist highlights: a Fleetwood Mac singalong and a Lil Wayne finale. You have to end on a high note.']
+};
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+
+/* villagers */
+const HS={};
+function place(list,feet,h0,x0,step){let im='',tg='';list.forEach((p,i)=>{const h=h0*(HS[p.id]||1),w=SZ[p.id]*h/520,cx=x0+i*step,tw=p.n.length*15+34;
+ im+=`<g class="v" id="v-${p.id}" data-id="${p.id}" data-t="${p.t}" tabindex="0" role="button" aria-label="${p.n}, ${TEAM[p.t].n}"><g class="b"><image href="img/${p.id}.webp" x="${(cx-w/2).toFixed(1)}" y="${feet-h}" width="${w.toFixed(1)}" height="${h}"/></g></g>`;
+ tg+=`<g class="tag" id="t-${p.id}" data-id="${p.id}" data-t="${p.t}"><rect x="${cx-tw/2}" y="${feet+4}" width="${tw}" height="36" rx="18"/><text x="${cx}" y="${feet+31}" text-anchor="middle" font-family="Instrument Sans, sans-serif" font-weight="800" font-size="25">${p.n}</text></g>`;});return [im,tg]}
+{const a=place(BACK,1236,272,215,214),b=place(FRONT,1372,300,110,214);document.getElementById('folk').innerHTML=a[0]+b[0];document.getElementById('tags').innerHTML=a[1]+b[1];}
+
+/* floating head tiles (Cabin folks on the big screen) */
+const FC={alyssa:[100,72],angie:[112,80],caroline:[100,70],chase:[118,108],corinne:[117,120],dan:[134,72],david:[111,74],emmelyn:[180,66],jake:[120,62],jen:[95,80,150],katie:[105,75],kiana:[131,78],kim:[100,80],kobe:[82,67],kyle:[107,67],lindsay:[112,72],matt:[103,92],morgan:[105,76],natalie:[95,74],nikki:[103,74],olivia:[105,77],sarah:[118,82],steph:[137,74]};
+const TL=[['morgan',430,412,0],['dan',545,398,.9],['chase',660,416,1.8]];
+document.getElementById('tiles').innerHTML=TL.map(([id,x,y,dl])=>{const ih=360,k=ih/520,iw=SZ[id]*k,f=FC[id];
+ return `<g class="bob" style="animation-delay:${dl}s"><g transform="translate(${x} ${y})"><rect width="100" height="100" rx="18" fill="#1b2a3a" stroke="#fffdf8" stroke-width="5"/><g clip-path="url(#tile1)"><image href="img/${id}.webp" x="${(50-f[0]*k).toFixed(1)}" y="${(52-f[1]*k).toFixed(1)}" width="${iw.toFixed(1)}" height="${ih}"/></g></g></g>`}).join('');
+
+/* card */
+const inner=document.getElementById('inner'),card=document.getElementById('card');let cur=null;
+function pos(el){const ir=inner.getBoundingClientRect(),r=el.getBoundingClientRect(),cw=card.offsetWidth,ch=card.offsetHeight;
+ let x=r.left-ir.left+r.width/2;x=Math.max(cw/2+8,Math.min(ir.width-cw/2-8,x));
+ let top=r.top-ir.top-ch-12;if(top<8)top=Math.min(r.bottom-ir.top+12,ir.height-ch-8);
+ card.style.left=(x-cw/2)+'px';card.style.top=Math.max(8,top)+'px';}
+function open(el,title,chip,color,text,img,fx){
+ document.querySelectorAll('.tag.on').forEach(t=>t.classList.remove('on'));if(cur)cur.classList.remove('on');cur=el;el.classList.add('on');const tg=document.getElementById('t-'+el.dataset.id);if(el.classList.contains('v')&&tg)tg.classList.add('on');
+ card.innerHTML='<button class="x" aria-label="Close">&times;</button><div class="top"><div class="av"></div><div><h3></h3><span class="when"></span></div></div><p></p>';
+ card.classList.toggle('person',!!img);card.querySelector('h3').textContent=title;const w=card.querySelector('.when');w.textContent=chip;w.style.background=color;card.querySelector('p').textContent=text;
+ if(img){const a=card.querySelector('.av'),f=FC[img]||[SZ[img]/2,75],S=f[2]||128,k=56/S;a.style.display='block';a.style.backgroundImage=`url(img/${img}.webp)`;a.style.backgroundSize=`${(SZ[img]*k).toFixed(1)}px ${(520*k).toFixed(1)}px`;a.style.backgroundPosition=`${(-(f[0]-S/2)*k).toFixed(1)}px ${(-(f[1]-S/2)*k).toFixed(1)}px`;}
+ card.hidden=false;pos(el);card.querySelector('.x').onclick=close;}
+function close(){card.hidden=true;document.querySelectorAll('.tag.on').forEach(t=>t.classList.remove('on'));if(cur)cur.classList.remove('on');cur=null;}
+function pick(el){
+ if(el.classList.contains('v')){const p=byId[el.dataset.id];open(el,p.n,TEAM[p.t].n,TEAM[p.t].c,p.tag,p.id,p.fx||50);}
+ else{const d=L[el.id];open(el,d[0],d[1],d[2],d[3]);}}
+const scene=document.getElementById('scene');
+scene.addEventListener('click',e=>{const t=e.target.closest('.tag');const el=t?document.getElementById('v-'+t.dataset.id):e.target.closest('.v,.lm');if(el)pick(el);else close();});
+scene.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const el=e.target.closest('.v,.lm');if(el){e.preventDefault();pick(el);}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+
+/* filters */
+document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ inner.dataset.f=b.dataset.f;}));
+
+/* snow */
+const cv=document.getElementById('snow'),cx=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;let W=0,H=0,fl=[];
+function size(){const dpr=Math.min(devicePixelRatio||1,2);W=inner.clientWidth;H=inner.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+ fl=Array.from({length:Math.round(W/9)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+.7,s:Math.random()*.55+.3,d:Math.random()*6.3}));draw();}
+function draw(){cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.8)';for(const f of fl){cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.3);cx.fill();}}
+function tick(){for(const f of fl){f.y+=f.s;f.d+=.01;f.x+=Math.sin(f.d)*.35;if(f.y>H+4){f.y=-4;f.x=Math.random()*W;}}draw();requestAnimationFrame(tick);}
+const snowRO=new ResizeObserver(()=>{size();if(cur&&!card.hidden)pos(cur);});snowRO.observe(inner);
+if(!still)requestAnimationFrame(tick);
+}
+</script>
+<script>
+{
+const V=[['alyssa','Alyssa','d','Code Boss'],['angie','Angie','d','Fearless Trail Leader'],['caroline','Caroline','c','Behind-the-Scenes Wizard'],['chase','Chase','c','Keeper of Every Milestone'],['corinne','Corinne','c','Definitely Not a Robot'],['dan','Dan','c','Chief Adventure Planner'],['david','David','c','King of Research'],['emmelyn','Emmelyn','d','Brand Guardian and Globetrotter'],['jake','Jake','c','Master of the Workshop'],['jen','Jen','d','Keeper of Every Link'],['katie','Katie','d','Patient Experience Champion'],['kiana','Kiana','d','Village DJ'],['kim','Kim','d','Roller Coaster Royalty'],['kobe','Kobe','c','10,000-Page Reskinner'],['kyle','Kyle','d','Hero of the Teams Rescue'],['lindsay','Lindsay','c','Head of Handmade'],['matt','Matt','d','Soup Flight Sommelier'],['morgan','Morgan','c','Homepage Hero'],['natalie','Natalie','d','Chief Vibes Officer'],['nikki','Nikki','d','Captain of the Design Crew'],['olivia','Olivia','d','Glue of the Village'],['sarah','Sarah','d','Visionary in Chief'],['steph','Steph','c','Commander of the Room']];
+const TC={d:['#3a7fd6','#245fae','DaVita','villager'],c:['#c8323f','#8f1f2b','Cabin','honorary villager']};
+const $=i=>document.getElementById(i), sel=$('sk-who'), msg=$('sk-msg');
+const ICON='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+sel.innerHTML=V.map(v=>`<option value="${v[0]}">${v[1]}</option>`).join('');
+let cur=null, blobs={};
+const fontReady=Promise.all(['600 60px Fraunces','700 24px "Instrument Sans"','700 30px Fraunces','60px Chewy','600 24px Gluten'].map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>document.fonts.ready);
+function finish(c,draw,R){ // white die-cut border + soft shadow around a shape drawn by draw(ctx)
+  const x=c.getContext('2d');
+  x.save();x.shadowColor='rgba(60,45,30,.28)';x.shadowBlur=R*1.2;x.shadowOffsetY=R*.5;x.lineJoin='round';x.strokeStyle='#fff';x.fillStyle='#fff';x.lineWidth=R*2;draw(x,true);x.stroke();x.fill();x.restore();
+  return x;
+}
+function wavy(x,w,h,m,amp,n){
+  x.beginPath();const L=m,T=m,Rr=w-m,B=h-m,r=26;
+  x.moveTo(L+r,T);
+  for(let i=1;i<=n;i++){const x0=L+r+(Rr-L-2*r)*(i-1)/n,x1=L+r+(Rr-L-2*r)*i/n;x.quadraticCurveTo((x0+x1)/2,T+(i%2?-amp:amp),x1,T)}
+  x.quadraticCurveTo(Rr,T,Rr,T+r);x.lineTo(Rr,B-r);x.quadraticCurveTo(Rr,B,Rr-r,B);
+  for(let i=1;i<=n;i++){const x0=Rr-r-(Rr-L-2*r)*(i-1)/n,x1=Rr-r-(Rr-L-2*r)*i/n;x.quadraticCurveTo((x0+x1)/2,B+(i%2?amp:-amp),x1,B)}
+  x.quadraticCurveTo(L,B,L,B-r);x.lineTo(L,T+r);x.quadraticCurveTo(L,T,L+r,T);x.closePath();
+}
+function lines(x,t,max){const w=t.split(' '),out=[];let l='';for(const s of w){const tt=l?l+' '+s:s;if(x.measureText(tt).width>max&&l){out.push(l);l=s}else l=tt}out.push(l);return out}
+const BADGE={};const loadImg=src=>BADGE[src]||(BADGE[src]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src}));
+function grainText(w,h,paint){ // paint lettering on its own layer, then rough it up like gouache
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');paint(g);
+  g.globalCompositeOperation='destination-out';
+  for(let i=0;i<w*h/90;i++){g.globalAlpha=Math.random()*.35;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2.5,1+Math.random()*1.5)}
+  return c;
+}
+async function titleCanvas(v){
+  const team=v[2],img=await loadImg(`stk/b-sign-${team}.png`),W=img.width,H=img.height,c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d');x.drawImage(img,0,0);
+  const L=W*.12,Rt=W*.88,top=H*.27,bot=H*.86,cx=W/2,maxW=Rt-L;
+  let fs=70,ls;const m=x;do{m.font=`${fs}px Chewy, Fraunces, serif`;ls=lines(m,v[3],maxW);fs-=2}while((ls.length>2||ls.some(l=>m.measureText(l).width>maxW))&&fs>30);fs+=2;
+  const lh=fs*1.02,lab=24,blockH=lab+10+ls.length*lh,y0=top+((bot-top)-blockH)/2;
+  const t=grainText(W,H,g=>{
+    g.translate(cx,(top+bot)/2);g.rotate(-.018);g.translate(-cx,-(top+bot)/2);
+    g.textAlign='center';g.textBaseline='alphabetic';
+    g.shadowColor='rgba(40,10,10,.28)';g.shadowOffsetY=3;g.shadowBlur=2;
+    g.fillStyle='rgba(255,243,220,.9)';g.font=`600 ${lab}px Gluten, "Instrument Sans", sans-serif`;g.fillText('Unofficial village title',cx,y0+lab);
+    g.fillStyle='#fff6e6';g.font=`${fs}px Chewy, Fraunces, serif`;ls.forEach((l,i)=>g.fillText(l,cx,y0+lab+10+lh*(i+.82)));
+  });
+  x.drawImage(t,0,0);return c;
+}
+async function sealCanvas(v){
+  const team=v[2],img=await loadImg(`stk/b-seal-${team}.png`),W=img.width,H=img.height,c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d');x.drawImage(img,0,0);
+  const cx=W*.501,cy=H*.350,r=W*.24,ink=TC[team][1],sub=TC[team][3];
+  const t=grainText(W,H,g=>{
+    g.textAlign='center';g.fillStyle=ink;
+    g.font='600 24px Gluten, "Instrument Sans", sans-serif';g.fillStyle='#c98a1a';g.fillText('★ 2026 ★',cx,cy-r*.44);
+    g.fillStyle=ink;let fs=64;do{g.font=`${fs}px Chewy, Fraunces, serif`;fs-=2}while(g.measureText(TC[team][2]).width>r*1.75);
+    g.fillText(TC[team][2],cx,cy+r*.18);
+    const words=sub.split(' ');g.font='600 25px Gluten, "Instrument Sans", sans-serif';
+    if(words.length>1){g.fillText(words[0],cx,cy+r*.47);g.fillText(words.slice(1).join(' '),cx,cy+r*.47+25)}else g.fillText(sub,cx,cy+r*.56);
+  });
+  x.drawImage(t,0,0);return c;
+}
+const CODE={
+ alyssa:['alyssa.js',["const alyssa = {","  role: 'code boss',","  status: 'shipping',","  soup: 'french onion',","};","git.push('the village');"]],
+ kiana:['kiana.js',["// now playing in the Village","playlist.theme = 'Soup for the Soul';","bugs.forEach(squash);","release.ship({ onTime: true });"]],
+ kobe:['kobe.js',["// no easy feat","pages.forEach(reskin); // 10,000+","git.pull(); git.push();","design.goLive('pretty on paper');"]]
+};
+function codeCanvas(id){
+  const [file,src]=CODE[id],c=document.createElement('canvas'),m=28,pad=30,lh=44,F='500 26px "Fira Code", Menlo, Consolas, monospace';
+  let x=c.getContext('2d');x.font=F;
+  const W=Math.max(560,Math.ceil(Math.max(...src.map(l=>x.measureText(l).width))+2*m+2*pad+56)),H=2*m+64+pad+src.length*lh+pad-8;
+  c.width=W;c.height=H;
+  const rr=(g,X,Y,w,h,r)=>{g.beginPath();g.roundRect(X,Y,w,h,r)};
+  x=finish(c,g=>rr(g,m,m,W-2*m,H-2*m,22),14);
+  rr(x,m,m,W-2*m,H-2*m,22);x.fillStyle='#1d2a44';x.fill();
+  x.save();rr(x,m,m,W-2*m,58,[22,22,0,0]);x.fillStyle='#14305a';x.fill();x.restore();
+  ['#ff6b6b','#ffd36b','#6fd08c'].forEach((col,i)=>{x.beginPath();x.arc(m+30+i*26,m+29,8,0,7);x.fillStyle=col;x.fill()});
+  x.font='600 20px "Fira Code", Menlo, monospace';x.fillStyle='#d6e3ef';x.textAlign='center';x.fillText(file,W/2,m+36);
+  x.textAlign='left';x.font=F;
+  const KW=/^(const|let|while|if|return|true|false|new)$/,re=/(\/\/.*$)|('[^']*')|(\b\d[\d,+]*\b)|([A-Za-z_]\w*)|(\s+)|([^\s\w])/g;
+  src.forEach((l,i)=>{
+    const y=m+58+pad+i*lh+18;let X=m+pad+44;
+    x.fillStyle='#5f7398';x.textAlign='right';x.font='500 20px "Fira Code", Menlo, monospace';x.fillText(String(i+1),m+pad+20,y);x.textAlign='left';x.font=F;
+    let t;re.lastIndex=0;
+    while((t=re.exec(l))){const w=t[0];let col='#e9eef7';
+      if(t[1])col='#8fa3c4';else if(t[2])col='#ffd36b';else if(t[3])col='#ff9e7a';
+      else if(t[4]){col=KW.test(w)?'#ff7a9a':(l[re.lastIndex]==='('?'#7fd6c2':'#9ec8ff')}
+      x.fillStyle=col;x.fillText(w,X,y);X+=x.measureText(w).width}
+  });
+  x.fillStyle='#ffd36b';x.font='700 26px Fraunces, serif';x.fillText('★',W-m-40,H-m-18);
+  return c;
+}
+function paint(el,cv,alt){ // show a drawn sticker as an image; if the browser won't export it, show the canvas itself
+  el.alt=alt;const f=el.parentNode;f.querySelector('canvas.fb')?.remove();el.hidden=false;
+  try{el.src=cv.toDataURL('image/png')}catch(e){cv.className='fb';cv.setAttribute('role','img');cv.setAttribute('aria-label',alt);el.hidden=true;f.insertBefore(cv,el)}
+}
+function toBlob(c){return new Promise((r,j)=>{try{c.toBlob(b=>b?r(b):j({code:'unavailable'}),'image/png')}catch(e){j({code:'unavailable'})}})}
+async function show(id){
+  const v=V.find(a=>a[0]===id)||V[0];cur=v;blobs={};msg.textContent='';
+  $('sk-v').src=`stk/${v[0]}.png`;$('sk-v').alt=`${v[1]} villager sticker`;
+  const p=$('sk-p');p.closest('.sk').classList.remove('gone');p.onerror=()=>p.closest('.sk').classList.add('gone');p.src=`stk/p-${v[0]}.png`;p.alt=`${v[1]}'s prop sticker`;
+  await fontReady;if(cur!==v)return;
+  const [tc,sc]=await Promise.all([titleCanvas(v),sealCanvas(v)]);if(cur!==v)return;
+  paint($('sk-t'),tc,`${v[1]}: ${v[3]}`);paint($('sk-s'),sc,`${TC[v[2]][2]} team seal`);
+  blobs.t=toBlob(tc);blobs.s=toBlob(sc);blobs.t.catch(()=>{});blobs.s.catch(()=>{});
+  const cf=$('sk-c').closest('.sk');if(CODE[v[0]]){const cc=codeCanvas(v[0]);paint($('sk-c'),cc,`${v[1]} code snippet sticker`);blobs.c=toBlob(cc);cf.classList.remove('gone')}else cf.classList.add('gone');
+}
+const sb=$('sk-b');sb.onerror=()=>sb.closest('.sk').classList.add('gone');sb.src='stk/p-star.png';
+sel.addEventListener('change',()=>show(sel.value));
+$('sk-rand').addEventListener('click',()=>{let n;do{n=V[Math.floor(Math.random()*V.length)][0]}while(V.length>1&&n===sel.value);sel.value=n;show(n)});
+show(sel.value);
+const NAMES={v:'',p:'-prop',t:'-title',s:'-seal',c:'-code',b:'star'};
+(async()=>{
+  let dl=null;try{dl=await window.claude?.use?.('downloads')}catch(e){}
+  if(!dl)return;
+  document.querySelectorAll('.sk .sv').forEach(b=>{b.innerHTML=ICON;b.hidden=false;b.setAttribute('aria-label','Save this sticker');
+    b.addEventListener('click',async()=>{
+      const k=b.dataset.k,v=cur;msg.textContent='';
+      try{
+        let data;
+        if(blobs[k])data=await blobs[k];
+        else{const r=await fetch(b.parentNode.querySelector('img').src);data=await r.blob()}
+        const fn=k==='b'?'village-star.png':`village-${v[0]}${NAMES[k]}.png`;
+        await dl.save({filename:fn,data});msg.textContent='Saved! Happy stickering.';
+      }catch(e){if(e&&e.code==='declined')return;msg.textContent='That sticker could not be saved here. Try right-click or long-press instead.'}
+    })});
+})();
+}
+</script>
+</body>
+</html>
