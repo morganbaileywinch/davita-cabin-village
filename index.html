@@ -611,7 +611,12 @@ show(sel.value);
 const NAMES={v:'',p:'-prop',t:'-title',s:'-seal',c:'-code',b:'star'};
 (async()=>{
   let dl=null;try{dl=await window.claude?.use?.('downloads')}catch(e){}
-  if(!dl)return;
+  const native=!window.claude; // hosted outside Claude: plain browser downloads work
+  if(!dl&&!native)return;
+  const save=async(fn,data)=>{
+    if(dl){await dl.save({filename:fn,data});return}
+    const url=URL.createObjectURL(data),a=document.createElement('a');a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  };
   document.querySelectorAll('.sk .sv').forEach(b=>{b.innerHTML=ICON;b.hidden=false;b.setAttribute('aria-label','Save this sticker');
     b.addEventListener('click',async()=>{
       const k=b.dataset.k,v=cur;msg.textContent='';
@@ -620,7 +625,7 @@ const NAMES={v:'',p:'-prop',t:'-title',s:'-seal',c:'-code',b:'star'};
         if(blobs[k])data=await blobs[k];
         else{const r=await fetch(b.parentNode.querySelector('img').src);data=await r.blob()}
         const fn=k==='b'?'village-star.png':`village-${v[0]}${NAMES[k]}.png`;
-        await dl.save({filename:fn,data});msg.textContent='Saved! Happy stickering.';
+        await save(fn,data);msg.textContent='Saved! Happy stickering.';
       }catch(e){if(e&&e.code==='declined')return;msg.textContent='That sticker could not be saved here. Try right-click or long-press instead.'}
     })});
 })();
