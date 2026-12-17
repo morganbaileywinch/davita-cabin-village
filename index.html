@@ -628,5 +628,78 @@ const NAMES={v:'',p:'-prop',t:'-title',s:'-seal',c:'-code',b:'star'};
 })();
 }
 </script>
+<style>
+.music{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px 8px 12px;border-radius:999px;border:2px solid #fff;background:var(--cran);color:#fff;font:700 15px 'Instrument Sans',system-ui,sans-serif;box-shadow:0 6px 18px rgba(20,48,90,.35);cursor:pointer}
+.music:hover{background:#b02a37}.music[aria-pressed=true]{background:var(--navy)}
+.music:focus-visible{outline:3px solid #ffd36b;outline-offset:2px}
+.music .eq{display:flex;align-items:flex-end;gap:2px;height:14px}.music .eq i{display:block;width:3px;height:5px;border-radius:2px;background:currentColor}
+.music[aria-pressed=true] .eq i{animation:eq .9s ease-in-out infinite}.music .eq i:nth-child(2){animation-delay:-.3s}.music .eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}
+@media print{.music{display:none}}
+</style>
+<button type="button" class="music" id="music" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg><span id="music-l">Play holiday music</span><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
+<script>
+{
+// Original music-box arrangements of traditional public-domain carols (instrumental only)
+const J="E5 1,E5 1,E5 2,E5 1,E5 1,E5 2,E5 1,G5 1,C5 1.5,D5 .5,E5 4,F5 1,F5 1,F5 1.5,F5 .5,F5 1,E5 1,E5 1,E5 .5,E5 .5,E5 1,D5 1,D5 1,E5 1,D5 2,G5 2,E5 1,E5 1,E5 2,E5 1,E5 1,E5 2,E5 1,G5 1,C5 1.5,D5 .5,E5 4,F5 1,F5 1,F5 1.5,F5 .5,F5 1,E5 1,E5 1,E5 .5,E5 .5,G5 1,G5 1,F5 1,D5 1,C5 4";
+const A="G5 1.5,F5 .5,E5 1,D5 1,C5 1,D5 1,E5 1,C5 1,D5 .5,E5 .5,F5 .5,D5 .5,E5 1.5,D5 .5,C5 1,B4 1,C5 2";
+const D=A+","+A+",D5 1.5,E5 .5,F5 1,D5 1,E5 1.5,F5 .5,G5 1,D5 1,E5 .5,F#5 .5,G5 1,A5 .5,B5 .5,C6 1,B5 1,A5 1,G5 2,G5 1.5,F5 .5,E5 1,D5 1,C5 1,D5 1,E5 1,C5 1,A5 .5,A5 .5,A5 .5,A5 .5,G5 1.5,F5 .5,E5 1,D5 1,C5 2";
+const W="D5 1,G5 1,G5 .5,A5 .5,G5 .5,F#5 .5,E5 1,E5 1,E5 1,A5 1,A5 .5,B5 .5,A5 .5,G5 .5,F#5 1,D5 1,D5 1,B5 1,B5 .5,C6 .5,B5 .5,A5 .5,G5 1,E5 1,D5 .5,D5 .5,E5 1,A5 1,F#5 1,G5 3";
+const bars=(roots,len)=>roots.split(' ').map((r,i)=>[i*len,r,len]);
+const TUNES=[
+ {mel:J,bass:bars('C3 C3 C3 C3 F3 C3 G2 G2 C3 C3 C3 C3 F3 C3 G2 C3',4),bells:true,len:64},
+ {mel:D,bass:bars('C3 C3 G2 C3 C3 C3 G2 C3 G2 C3 D3 G2 C3 C3 F2 C3',4),len:64},
+ {mel:W,bass:[[1,'G2',3],[4,'C3',3],[7,'A2',3],[10,'D3',3],[13,'B2',3],[16,'E3',3],[19,'C3',1],[20,'D3',2],[22,'G2',3]],len:25}
+];
+const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const hz=n=>{const m=n.match(/^([A-G])(#?)(\d)$/);const midi=12*(+m[3]+1)+SEMI[m[1]]+(m[2]?1:0);return 440*2**((midi-69)/12)};
+const BEAT=60/108;let ctx=null,out=null,verb=null,timer=0,ti=0,events=[],ei=0,t0=0;
+function build(){
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  out=ctx.createGain();out.gain.value=.42;
+  const comp=ctx.createDynamicsCompressor();out.connect(comp);comp.connect(ctx.destination);
+  verb=ctx.createConvolver();const L=ctx.sampleRate*2.4,ir=ctx.createBuffer(2,L,ctx.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,3)}
+  verb.buffer=ir;const wet=ctx.createGain();wet.gain.value=.35;verb.connect(wet);wet.connect(comp);
+}
+function voice(f,t,dur,type,peak,decay,partials){
+  const g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+decay);
+  g.connect(out);g.connect(verb);
+  partials.forEach(([mul,amp])=>{const o=ctx.createOscillator(),pg=ctx.createGain();o.type=type;o.frequency.value=f*mul;pg.gain.value=amp;o.connect(pg);pg.connect(g);o.start(t);o.stop(t+decay+.05)});
+}
+function bell(t){ // soft sleigh-bell shimmer
+  const len=.12,b=ctx.createBuffer(1,ctx.sampleRate*len,ctx.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
+  const s=ctx.createBufferSource(),hp=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=b;hp.type='highpass';hp.frequency.value=7000;g.gain.value=.05;
+  s.connect(hp);hp.connect(g);g.connect(out);g.connect(verb);s.start(t);
+}
+function queue(tune){ // turn a tune into timed events starting at t0
+  events=[];let b=0;
+  tune.mel.split(',').forEach(x=>{const [n,d]=x.split(' ');events.push({t:b,f:hz(n),d:+d,k:'m'});b+=+d});
+  tune.bass.forEach(([s,n,d])=>events.push({t:s,f:hz(n),d,k:'b'}));
+  if(tune.bells)for(let s=1;s<tune.len;s+=2)events.push({t:s,k:'j'});
+  events.sort((a,c)=>a.t-c.t);ei=0;
+}
+function tick(){
+  const ahead=ctx.currentTime+.25;
+  while(ei<events.length&&t0+events[ei].t*BEAT<ahead){
+    const e=events[ei++],t=t0+e.t*BEAT;
+    if(e.k==='m')voice(e.f,t,e.d*BEAT,'sine',.16,Math.max(1.1,e.d*BEAT*1.6),[[1,1],[2,.32],[3,.09],[4.2,.04]]);
+    else if(e.k==='b')voice(e.f,t,e.d*BEAT,'triangle',.07,e.d*BEAT*1.1,[[1,1],[2,.15]]);
+    else bell(t);
+  }
+  if(ei>=events.length&&ctx.currentTime>t0+TUNES[ti].len*BEAT){t0+=TUNES[ti].len*BEAT+BEAT*3;ti=(ti+1)%TUNES.length;queue(TUNES[ti])}
+}
+const btn=document.getElementById('music'),lab=document.getElementById('music-l');
+btn.addEventListener('click',async()=>{
+  try{
+    if(!ctx){build();ti=0;queue(TUNES[0]);t0=ctx.currentTime+.15;timer=setInterval(tick,40)}
+    const on=btn.getAttribute('aria-pressed')!=='true';
+    if(on)await ctx.resume();else await ctx.suspend();
+    btn.setAttribute('aria-pressed',String(on));lab.textContent=on?'Pause music':'Play holiday music';
+  }catch(e){lab.textContent='Music unavailable here'}
+});
+}
+</script>
 </body>
 </html>
